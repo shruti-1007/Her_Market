@@ -84,7 +84,7 @@ const successfulEstimateResponse = (estimate) => ({
   }),
 });
 
-test("material detection sends the uploaded image to the Gemini Interactions API", async () => {
+test("photo analysis suggests a product name, category, and visible materials", async () => {
   let requestUrl;
   let requestOptions;
   const result = await invokeDetection({
@@ -101,6 +101,8 @@ test("material detection sends the uploaded image to the Gemini Interactions API
             content: [{
               type: "text",
               text: JSON.stringify({
+                product_name: "Handmade cotton crochet bag",
+                category: "crafts",
                 materials: [{
                   name: "Cotton yarn",
                   confidence: "high",
@@ -126,6 +128,8 @@ test("material detection sends the uploaded image to the Gemini Interactions API
     status: 200,
     body: {
       success: true,
+      productNameSuggestion: "Handmade cotton crochet bag",
+      categorySuggestion: "crafts",
       materials: [{
         name: "Cotton yarn",
         confidence: "high",

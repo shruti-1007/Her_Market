@@ -17,12 +17,12 @@ function Lightbox({ src, onClose }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('Enlarged notice image')} onClick={onClose}
-         className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+         className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-3">
       <button type="button" onClick={onClose} aria-label={t('Close')}
-              className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-full bg-white text-black">
+              className="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-lg sm:right-5 sm:top-5">
         <span className="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
-      <img src={src} alt="" className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+      <img src={src} alt="" className="max-h-[96svh] max-w-[98vw] rounded-lg object-contain shadow-2xl" onClick={(e) => e.stopPropagation()} />
     </div>
   )
 }

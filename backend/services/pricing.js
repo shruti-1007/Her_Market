@@ -1,4 +1,4 @@
-const DEFAULT_HOURLY_RATE_NPR = 150;
+const DEFAULT_HOURLY_RATE_NPR = 100;
 const DEFAULT_PROFIT_MARGIN_PERCENT = 35;
 
 const configuredNumber = (name, fallback, min, max) => {

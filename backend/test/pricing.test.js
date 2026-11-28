@@ -150,7 +150,7 @@ test("accepted price must match the server-calculated suggestion", () => {
   assert.equal(buildSavedPricing(input, 100).finalDecision, "accepted");
 });
 
-test("uses the higher configurable starter labor rate and profit add-on when omitted", () => {
+test("uses the lower starter labor rate and configured profit add-on when omitted", () => {
   const previousHourlyRate = process.env.PRICING_HOURLY_RATE_NPR;
   const previousProfitMargin = process.env.PRICING_PROFIT_MARGIN_PERCENT;
   delete process.env.PRICING_HOURLY_RATE_NPR;
@@ -165,10 +165,10 @@ test("uses the higher configurable starter labor rate and profit add-on when omi
       minutesSpent: 60,
     });
 
-    assert.equal(result.hourlyRateNpr, 150);
+    assert.equal(result.hourlyRateNpr, 100);
     assert.equal(result.profitMarginPercent, 35);
-    assert.equal(result.totalCostNpr, 250);
-    assert.equal(result.suggestedPriceNpr, 338);
+    assert.equal(result.totalCostNpr, 200);
+    assert.equal(result.suggestedPriceNpr, 270);
   } finally {
     if (previousHourlyRate === undefined) delete process.env.PRICING_HOURLY_RATE_NPR;
     else process.env.PRICING_HOURLY_RATE_NPR = previousHourlyRate;

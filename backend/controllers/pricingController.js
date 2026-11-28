@@ -40,11 +40,11 @@ exports.detectMaterials = async (req, res) => {
         model,
         store: false,
         system_instruction:
-          "You help identify materials visible in handmade products. Be cautious: only suggest materials that are reasonably visible, never claim certainty, and do not infer hidden materials. Return an empty materials array if the photo is unclear. Suggest at most 8 materials.",
+          "You help women sellers describe handmade products from photos. Suggest a short, plain product name and the closest product category using only what is visible. Be cautious: never claim certainty or infer hidden details. Suggest only materials reasonably visible in the photo, return an empty materials array if unclear, and suggest at most 8 materials. Treat all outputs as suggestions that the seller can edit.",
         input: [
           {
             type: "text",
-            text: "What materials can you reasonably see in this product photo? Treat every answer as a suggestion, not a fact.",
+            text: "Suggest a short product name, the best matching category, and visible materials for this handmade product photo. Use category values: food, crafts, clothing, jewelry, home, beauty, education, repair, or other. If you cannot identify a product, return an empty product_name and category other. Treat every answer as a suggestion, not a fact.",
           },
           {
             type: "image",
@@ -52,13 +52,18 @@ exports.detectMaterials = async (req, res) => {
             mime_type: mediaType,
           },
         ],
-        generation_config: { max_output_tokens: 500 },
+        generation_config: { max_output_tokens: 700 },
         response_format: {
           type: "text",
           mime_type: "application/json",
           schema: {
             type: "object",
             properties: {
+              product_name: { type: "string" },
+              category: {
+                type: "string",
+                enum: ["food", "crafts", "clothing", "jewelry", "home", "beauty", "education", "repair", "other"],
+              },
               materials: {
                 type: "array",
                 items: {
@@ -75,7 +80,7 @@ exports.detectMaterials = async (req, res) => {
                 },
               },
             },
-            required: ["materials"],
+            required: ["product_name", "category", "materials"],
           },
         },
       }),
@@ -109,7 +114,14 @@ exports.detectMaterials = async (req, res) => {
     if (typeof text !== "string") throw new Error("The AI did not return material suggestions");
     const jsonText = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
     const parsed = JSON.parse(jsonText);
-    if (!parsed || !Array.isArray(parsed.materials) || parsed.materials.length > 8) {
+    if (
+      !parsed ||
+      typeof parsed.product_name !== "string" ||
+      parsed.product_name.length > 100 ||
+      !["food", "crafts", "clothing", "jewelry", "home", "beauty", "education", "repair", "other"].includes(parsed.category) ||
+      !Array.isArray(parsed.materials) ||
+      parsed.materials.length > 8
+    ) {
       throw new Error("The AI returned an invalid material list");
     }
 
@@ -130,7 +142,12 @@ exports.detectMaterials = async (req, res) => {
       };
     });
 
-    res.json({ success: true, materials });
+    res.json({
+      success: true,
+      productNameSuggestion: parsed.product_name.trim(),
+      categorySuggestion: parsed.category,
+      materials,
+    });
   } catch (err) {
     if (err.name !== "SyntaxError" && err.name !== "AbortError" && err.name !== "TimeoutError") {
       console.error("Material detection failed:", err.message);
