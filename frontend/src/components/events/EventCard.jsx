@@ -25,6 +25,10 @@ export default function EventCard({ event }) {
         <h3 className="font-headline text-title-md text-on-surface">{event.title}</h3>
 
         <p className="flex flex-wrap items-center gap-x-2 font-body text-body-md text-on-surface-variant">
+          {event.organizer?.profileImage && (
+            <img src={imageUrl(event.organizer.profileImage)} alt={t('Organizer profile picture')}
+                 className="h-8 w-8 rounded-full object-cover" />
+          )}
           <span>{event.organizer?.name}</span>
           {event.organization?.verificationStatus === 'verified' && <VerifiedBadge />}
         </p>

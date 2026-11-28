@@ -5,6 +5,7 @@ import { errorMessage } from '../api/errors.js'
 import { inputClass } from '../constants.js'
 import { ProductCard } from './ProductCatalog.jsx'
 import { Icon } from './SiteNavigation.jsx'
+import { shuffle } from '../utils/shuffle.js'
 
 export default function Shop() {
   const { t } = useTranslation()
@@ -28,7 +29,7 @@ export default function Shop() {
           if (active) {
             setResult({
               key,
-              listings: data.listings,
+              listings: shuffle(data.listings),
               pages: data.pages,
               total: data.total,
               error: '',

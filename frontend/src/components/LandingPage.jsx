@@ -11,6 +11,7 @@ import { imageUrl } from '../api/client.js'
 import { errorMessage } from '../api/errors.js'
 import { EVENT_CATEGORIES, formatEventWhen, formatPrice, labelOf } from '../constants.js'
 import i18n from '../i18n.js'
+import { shuffle } from '../utils/shuffle.js'
 
 const t = (key, options) => i18n.t(key, options)
 
@@ -128,8 +129,6 @@ const stories = [
   },
 ]
 
-const POPUP_KEY = 'hermarket_popup_dismissed'
-
 function AppLink({ href, ...props }) {
   return href.startsWith('/') ? <Link to={href} {...props} /> : <a href={href} {...props} />
 }
@@ -141,8 +140,10 @@ function useListings(limit) {
 
   useEffect(() => {
     let active = true
-    getListings({ limit })
-      .then((d) => active && setState({ loading: false, error: '', listings: d.listings }))
+    getListings({ limit: 50 })
+      .then((d) =>
+        active && setState({ loading: false, error: '', listings: shuffle(d.listings).slice(0, limit) }),
+      )
       .catch((e) =>
         active && setState({ loading: false, error: errorMessage(e), listings: [] }),
       )
@@ -231,8 +232,7 @@ function ProductGrid({ state, className }) {
   )
 }
 
-function DesktopProducts() {
-  const state = useListings(4)
+function DesktopProducts({ listings }) {
   return (
     <section id="shop" className="bg-surface-container-low py-16">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6">
@@ -245,7 +245,7 @@ function DesktopProducts() {
           </p>
         </div>
         <ProductGrid
-          state={state}
+          state={listings}
           className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"
         />
       </div>
@@ -253,14 +253,13 @@ function DesktopProducts() {
   )
 }
 
-function MobileProducts() {
-  const state = useListings(2)
+function MobileProducts({ listings }) {
   return (
     <section id="shop-mobile" className="flex flex-col gap-4 px-4">
       <h2 className="font-headline text-headline-lg-mobile text-on-surface">
         {t('Trending handmade')}
       </h2>
-      <ProductGrid state={state} className="grid grid-cols-1 gap-4" />
+      <ProductGrid state={listings} className="grid grid-cols-1 gap-4" />
     </section>
   )
 }
@@ -731,6 +730,13 @@ function EventPopup({ event, onClose }) {
           {event.isOnline ? t('Online event') : event.location}
           {event.organizer?.name ? ` · ${t('Hosted by')} ${event.organizer.name}` : ''}
         </p>
+        {event.organizer?.profileImage && (
+          <img
+            src={imageUrl(event.organizer.profileImage)}
+            alt={t('Organizer profile picture')}
+            className="mt-3 h-12 w-12 rounded-full object-cover"
+          />
+        )}
         <p id="home-event-description" className="mt-4 font-body text-body-md text-on-surface">
           {event.description || t('Open the event page for details and registration information.')}
         </p>
@@ -861,14 +867,14 @@ function HelpButton({ mobile = false }) {
 
 /* ---------- Pages ---------- */
 
-function DesktopPage({ event, eventError }) {
+function DesktopPage({ event, eventError, listings }) {
   return (
     <div className="hidden min-h-screen flex-col pb-24 lg:flex">
       <main className="flex-1">
         <DesktopHero />
         <StepsSection />
         <ModulesSection />
-        <DesktopProducts />
+        <DesktopProducts listings={listings} />
         <MakersSection />
         <StoriesSection />
         <EventBanner event={event} error={eventError} />
@@ -880,13 +886,13 @@ function DesktopPage({ event, eventError }) {
   )
 }
 
-function MobilePage({ event, eventError }) {
+function MobilePage({ event, eventError, listings }) {
   return (
     <div className="flex min-h-screen flex-col pb-24 lg:hidden">
       <main className="flex flex-1 flex-col gap-10">
         <MobileHero />
         <ModulesSection mobile />
-        <MobileProducts />
+        <MobileProducts listings={listings} />
         <EventBanner event={event} error={eventError} mobile />
       </main>
       <HelpButton mobile />
@@ -897,20 +903,18 @@ function MobilePage({ event, eventError }) {
 function LandingPage() {
   useTranslation()
   const { event, error } = useUpcomingEvent()
-  const [dismissedId, setDismissedId] = useState(() =>
-    window.sessionStorage.getItem(POPUP_KEY),
-  )
+  const listings = useListings(4)
+  const [dismissedId, setDismissedId] = useState(null)
   const showPopup = Boolean(event && dismissedId !== event._id)
 
   function closePopup() {
-    window.sessionStorage.setItem(POPUP_KEY, event._id)
     setDismissedId(event._id)
   }
 
   return (
     <>
-      <DesktopPage event={event} eventError={error} />
-      <MobilePage event={event} eventError={error} />
+      <DesktopPage event={event} eventError={error} listings={listings} />
+      <MobilePage event={event} eventError={error} listings={listings} />
       {showPopup && <EventPopup event={event} onClose={closePopup} />}
     </>
   )

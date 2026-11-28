@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { getMyOrganization } from '../../api/organization.js'
+import { getMyOrganization, updateMyOrganizationProfile } from '../../api/organization.js'
 import { deleteEvent, getMyEvents } from '../../api/events.js'
 import { imageUrl } from '../../api/client.js'
 import { errorMessage } from '../../api/errors.js'
@@ -11,6 +11,54 @@ import StatusBadge from '../dashboard/StatusBadge.jsx'
 import EventForm from './EventForm.jsx'
 
 const smallBtn = 'min-h-[40px] rounded-lg border border-outline-variant px-3 font-label text-label-md text-primary hover:bg-primary-container'
+
+function OrganizationPictureForm({ profileImage, onSaved }) {
+  const { t } = useTranslation()
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    if (!formData.get('image')?.size) {
+      setError(t('Choose a profile picture to upload.'))
+      return
+    }
+
+    setSaving(true)
+    setError('')
+    try {
+      const data = await updateMyOrganizationProfile(formData)
+      onSaved(data.organization)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-5 flex flex-wrap items-center gap-4 border-t border-outline-variant pt-5">
+      {profileImage ? (
+        <img src={imageUrl(profileImage)} alt={t('Organization profile picture')} className="h-16 w-16 rounded-full object-cover" />
+      ) : (
+        <span className="material-symbols-outlined flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant" aria-hidden="true">
+          apartment
+        </span>
+      )}
+      <label className="flex min-w-0 flex-1 flex-col gap-2">
+        <span className="font-label text-label-md text-on-surface">{t('Organization profile picture')}</span>
+        <input name="image" type="file" accept="image/jpeg,image/png,image/webp" required
+               className="min-h-[48px] w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface" />
+      </label>
+      <button type="submit" disabled={saving}
+              className="min-h-[44px] rounded-lg bg-primary px-5 font-label text-label-md text-on-primary disabled:opacity-70">
+        {saving ? t('Saving...') : t('Save profile picture')}
+      </button>
+      {error && <p role="alert" className="w-full font-body text-body-md text-error">{error}</p>}
+    </form>
+  )
+}
 
 export default function OrgDashboard() {
   const { t } = useTranslation()
@@ -66,6 +114,10 @@ export default function OrgDashboard() {
               {org.website && <div><dt className="text-on-surface-variant">{t('Website')}</dt><dd className="font-label text-on-surface break-all">{org.website}</dd></div>}
               <div className="sm:col-span-2"><dt className="text-on-surface-variant">{t('About')}</dt><dd className="font-label text-on-surface">{org.user.description}</dd></div>
             </dl>
+            <OrganizationPictureForm
+              profileImage={org.user.profileImage}
+              onSaved={(updated) => setOrg(updated)}
+            />
 
             {status === 'pending' && (
               <p className="mt-5 rounded-lg bg-amber-50 px-4 py-3 font-body text-body-md text-amber-900">

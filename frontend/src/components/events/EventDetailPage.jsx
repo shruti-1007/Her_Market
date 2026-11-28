@@ -149,6 +149,10 @@ export default function EventDetailPage() {
 
               <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5">
                 <h2 className="font-headline text-title-lg text-on-surface">{t('Organizer')}</h2>
+                {event.organizer?.profileImage && (
+                  <img src={imageUrl(event.organizer.profileImage)} alt={t('Organizer profile picture')}
+                       className="mt-3 h-16 w-16 rounded-full object-cover" />
+                )}
                 <p className="mt-2 flex flex-wrap items-center gap-2 font-headline text-title-md text-primary">
                   {event.organizer?.name}
                   {org?.verificationStatus === 'verified' && <VerifiedBadge />}
