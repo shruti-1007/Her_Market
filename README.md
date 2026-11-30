@@ -39,17 +39,12 @@ HerMarket addresses three gaps: **being found**, **pricing fairly**, and **heari
 | **Marketplace** | Sellers create, edit and delete listings with an image, category, price and availability. Customers browse, search and filter. |
 | **Seller dashboard** | A seller sees only their own listings, can toggle availability, and manages inquiries. |
 | **Inquiries** | Customers send an inquiry with a message and quantity. Sellers accept or reject (pending inquiries only). Customers see the status. |
+| **AI fair-price guide** | suggests a price range using material, labor and similar listings. |
 | **Community events** | Verified organizations publish events with up to 4 notice images. Events are searchable by keyword, category, location and date, with a full detail page and registration link. |
 | **Home page pop-up** | The next upcoming event appears as a pop-up and as a banner. |
 | **Organization dashboard** | Organizations see their verification status and create, edit and delete their own events. Unverified organizations cannot publish. |
 | **Admin panel** | Admins review organization requests and verify or reject them with a reason. |
 
-### In progress (update this list to match your build)
-
-- [ ] **AI fair-price guide**: suggests a price range using material, labor and similar listings.
-- [ ] **Material detector**: reads a product photo and suggests the material.
-- [ ] Shopping cart and product view analytics (frontend present; confirm the backend endpoints).
-- [ ] Seller public profile page (`/sellers/:id`).
 
 ## User roles
 
